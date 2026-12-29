@@ -1,0 +1,48 @@
+[project]
+name = "orderflow-inventory"
+version = "0.1.0"
+description = "OrderFlow Inventory Service"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "alembic>=1.20.1",
+    "asyncpg>=0.32.0",
+    "dishka>=1.10.1",
+    "fastapi>=0.170.3",
+    "faststream[nats]>=0.7.9",
+    "nats-py>=2.17.0",
+    "orderflow-contracts",
+    "pydantic>=2,<3",
+    "pydantic-settings>=2,<3",
+    "sqlalchemy[asyncio]>=2,<3",
+    "uvicorn>=0.58.0",
+]
+
+[tool.uv.sources]
+orderflow-contracts = { path = "../../packages/orderflow-contracts", editable = true }
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+    "testcontainers[postgres]>=4.16.0",
+]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.13"
+disallow_untyped_defs = true
+warn_unused_ignores = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+asyncio_mode = "strict"
