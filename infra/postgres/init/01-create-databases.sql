@@ -1,0 +1,32 @@
+\set ON_ERROR_STOP on
+
+\getenv order_password ORDER_DB_PASSWORD
+\getenv inventory_password INVENTORY_DB_PASSWORD
+\getenv payment_password PAYMENT_DB_PASSWORD
+
+CREATE ROLE order_user
+    LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+    PASSWORD :'order_password';
+
+CREATE ROLE inventory_user
+    LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+    PASSWORD :'inventory_password';
+
+CREATE ROLE payment_user
+    LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE
+    PASSWORD :'payment_password';
+
+CREATE DATABASE orders_db OWNER order_user;
+CREATE DATABASE inventory_db OWNER inventory_user;
+CREATE DATABASE payments_db OWNER payment_user;
+
+REVOKE CONNECT ON DATABASE orders_db FROM PUBLIC;
+REVOKE CONNECT ON DATABASE inventory_db FROM PUBLIC;
+REVOKE CONNECT ON DATABASE payments_db FROM PUBLIC;
+
+GRANT CONNECT ON DATABASE orders_db TO order_user;
+GRANT CONNECT ON DATABASE inventory_db TO inventory_user;
+GRANT CONNECT ON DATABASE payments_db TO payment_user;
+
+REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
+REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;

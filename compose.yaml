@@ -1,0 +1,53 @@
+services:
+  postgres:
+    image: postgres:17
+    command: ["postgres", "-c", "max_connections=100"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?Required}
+      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?Required}
+      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?Required}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 30s
+
+  nats:
+    image: nats:2.15.4-alpine
+    command: [ "nats-server", "--config", "/etc/nats/nats.conf" ]
+    ports:
+      - "127.0.0.1:${NATS_PORT:-4222}:4222"
+      - "127.0.0.1:${NATS_MONITOR_PORT:-8222}:8222"
+    volumes:
+      - nats_data:/data
+      - ./infra/nats/nats.conf:/etc/nats/nats.conf:ro
+    healthcheck:
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz?js-enabled-only=true" ]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  nats-bootstrap:
+    build:
+      context: ./infra/nats
+      dockerfile: Dockerfile
+    environment:
+      NATS_URL: nats://nats:4222
+    depends_on:
+      nats:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  postgres_data:
+  nats_data:
