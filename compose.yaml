@@ -6,11 +6,17 @@ services:
       POSTGRES_USER: postgres
       POSTGRES_DB: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
-      ORDER_DB_PASSWORD: ${ORDER_DB_PASSWORD:?Required}
-      INVENTORY_DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?Required}
-      PAYMENT_DB_PASSWORD: ${PAYMENT_DB_PASSWORD:?Required}
+      ORDER_DB__NAME: ${ORDER_DB__NAME:?Required}
+      ORDER_DB__USER: ${ORDER_DB__USER:?Required}
+      ORDER_DB__PASSWORD: ${ORDER_DB__PASSWORD:?Required}
+      INVENTORY_DB__NAME: ${INVENTORY_DB__NAME:?Required}
+      INVENTORY_DB__USER: ${INVENTORY_DB__USER:?Required}
+      INVENTORY_DB__PASSWORD: ${INVENTORY_DB__PASSWORD:?Required}
+      PAYMENT_DB__NAME: ${PAYMENT_DB__NAME:?Required}
+      PAYMENT_DB__USER: ${PAYMENT_DB__USER:?Required}
+      PAYMENT_DB__PASSWORD: ${PAYMENT_DB__PASSWORD:?Required}
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
